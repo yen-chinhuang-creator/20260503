@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5月3日 · 生日驚喜路線</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    background:
+      radial-gradient(ellipse at 30% 5%, #ffe4ec 0%, transparent 40%),
+      radial-gradient(ellipse at 70% 95%, #e8f5d8 0%, transparent 40%),
+      linear-gradient(180deg, #fff8f0 0%, #fef0f5 100%);
+    min-height: 100vh;
+    color: #5d4037;
+    padding-bottom: 80px;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 248, 240, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(248, 187, 208, 0.4);
+    padding: 14px 20px;
+    text-align: center;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .mini-hamster {
+    width: 36px; height: 36px;
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 1.05rem;
+    color: #ad1457;
+    font-weight: 700;
+  }
+  .header p { font-size: 0.75rem; color: #8d6e63; margin-top: 2px; }
+
+  .progress-bar {
+    height: 6px;
+    background: #fce4ec;
+    border-radius: 3px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f48fb1, #c2185b);
+    width: 0%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 3px;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+  }
+
+  .gps-status {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 0.82rem;
+    color: #6d4c41;
+    text-align: center;
+    border: 1px dashed #f8bbd0;
+  }
+  .gps-status.error { background: #fff3e0; color: #e65100; border-color: #ffb74d; }
+  .gps-status.ok { background: #e8f5d8; color: #558b2f; border-color: #aed581; }
+
+  .timeline {
+    position: relative;
+    padding-left: 4px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 26px;
+    top: 30px;
+    bottom: 30px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #f8bbd0 0 8px,
+      transparent 8px 14px
+    );
+    z-index: 0;
+  }
+
+  .stop {
+    position: relative;
+    margin-bottom: 18px;
+    z-index: 1;
+  }
+
+  .stop-card {
+    background: white;
+    border-radius: 22px;
+    padding: 18px 18px 18px 70px;
+    box-shadow: 0 6px 18px rgba(173, 20, 87, 0.08);
+    border: 1px solid rgba(248, 187, 208, 0.3);
+    position: relative;
+    transition: all 0.3s;
+  }
+  .stop.locked .stop-card {
+    background: #f5f5f5;
+    color: #aaa;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  .stop.active .stop-card {
+    background: linear-gradient(135deg, #fff, #fff8f0);
+    box-shadow: 0 8px 24px rgba(236, 64, 122, 0.18);
+    border-color: #f48fb1;
+  }
+  .stop.in-range .stop-card {
+    background: linear-gradient(135deg, #fff, #f1f8e9);
+    border-color: #aed581;
+  }
+  .stop.done .stop-card {
+    background: linear-gradient(135deg, #f9fbe7, #f1f8e9);
+    border-color: #c5e1a5;
+  }
+
+  .stop-num {
+    position: absolute;
+    left: -4px;
+    top: 14px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #f8bbd0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #c2185b;
+    box-shadow: 0 4px 10px rgba(248, 187, 208, 0.4);
+    font-size: 1.1rem;
+  }
+  .stop.locked .stop-num {
+    border-color: #e0e0e0;
+    color: #bbb;
+    background: #fafafa;
+  }
+  .stop.active .stop-num {
+    border-color: #ec407a;
+    color: white;
+    background: linear-gradient(135deg, #f8bbd0, #ec407a);
+    animation: pulse 1.6s infinite;
+  }
+  .stop.in-range .stop-num {
+    border-color: #aed581;
+    color: white;
+    background: linear-gradient(135deg, #aed581, #689f38);
+  }
+  .stop.done .stop-num {
+    border-color: #aed581;
+    background: #aed581;
+    color: white;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 10px rgba(236, 64, 122, 0.4); }
+    50% { box-shadow: 0 4px 20px rgba(236, 64, 122, 0.7); }
+  }
+
+  .stop-icon {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+  .stop-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ad1457;
+    margin-bottom: 2px;
+  }
+  .stop.locked .stop-title { color: #aaa; }
+  .stop-time {
+    font-size: 0.78rem;
+    color: #8d6e63;
+    margin-bottom: 8px;
+  }
+
+  .lock-msg {
+    color: #999;
+    font-size: 0.85rem;
+    padding: 6px 0;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 22px;
+    background: linear-gradient(135deg, #f8bbd0, #ec407a);
+    color: white;
+    border: none;
+    border-radius: 22px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(236, 64, 122, 0.3);
+    margin-top: 8px;
+    transition: transform 0.2s;
+  }
+  .nav-btn:active { transform: scale(0.96); }
+  .nav-btn.secondary {
+    background: white;
+    color: #c2185b;
+    border: 2px solid #f8bbd0;
+    box-shadow: none;
+  }
+
+  .distance-box {
+    background: #fff5f8;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .distance-box.in-range { background: #f1f8e9; }
+  .distance-label { color: #8d6e63; }
+  .distance-val {
+    font-weight: 700;
+    color: #c2185b;
+    font-size: 1rem;
+  }
+  .distance-box.in-range .distance-val { color: #558b2f; }
+
+  .photo-area {
+    margin-top: 12px;
+    padding: 14px;
+    background: #fafafa;
+    border-radius: 14px;
+    border: 2px dashed #ddd;
+  }
+  .photo-area.enabled { border-color: #aed581; background: #f9fbe7; }
+  .photo-area.disabled { opacity: 0.5; pointer-events: none; }
+
+  .photo-area-title {
+    font-size: 0.82rem;
+    color: #6d4c41;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .photo-count { font-weight: 700; color: #c2185b; }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    background-color: #fff;
+    border: 1px solid #eee;
+    position: relative;
+    overflow: hidden;
+  }
+  .photo-thumb .remove {
+    position: absolute;
+    top: 2px; right: 2px;
+    width: 18px; height: 18px;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .photo-add {
+    aspect-ratio: 1;
+    border: 2px dashed #f8bbd0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #c2185b;
+    font-size: 1.5rem;
+    background: white;
+    transition: background 0.2s;
+  }
+  .photo-add:hover { background: #fff5f8; }
+  .photo-area.disabled .photo-add { border-color: #ddd; color: #ccc; }
+  input[type="file"] { display: none; }
+
+  .unlock-next {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: linear-gradient(135deg, #aed581, #689f38);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(104, 159, 56, 0.3);
+  }
+  .unlock-next:disabled {
+    background: #ddd;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Final */
+  .final-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 240, 245, 0.95);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 30px;
+    backdrop-filter: blur(8px);
+  }
+  .final-overlay.show { display: flex; }
+  .final-overlay h2 {
+    color: #ad1457;
+    font-size: 1.8rem;
+    margin: 16px 0 8px;
+  }
+  .final-overlay p { color: #6d4c41; line-height: 1.7; margin-bottom: 20px; text-align: center; }
+
+  /* Debug panel */
+  .debug-panel {
+    position: fixed;
+    bottom: 16px; right: 16px;
+    background: white;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-size: 0.75rem;
+    z-index: 90;
+    border: 1px solid #f8bbd0;
+    display: none;
+  }
+  .debug-panel.show { display: block; }
+  .debug-panel h4 { color: #c2185b; margin-bottom: 6px; }
+  .debug-panel button {
+    margin: 2px;
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    background: #fce4ec;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #c2185b;
+  }
+
+  .reset-btn {
+    margin-top: 30px;
+    color: #c2185b;
+    background: none;
+    border: 1px solid #f8bbd0;
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <svg class="mini-hamster" viewBox="0 0 240 240">
+      <ellipse cx="120" cy="155" rx="78" ry="62" fill="#f3e5ab" />
+      <ellipse cx="120" cy="175" rx="56" ry="42" fill="#fffde7" opacity="0.8" />
+      <ellipse cx="78" cy="92" rx="19" ry="24" fill="#8d6e63" />
+      <ellipse cx="162" cy="92" rx="19" ry="24" fill="#8d6e63" />
+      <ellipse cx="78" cy="95" rx="11" ry="16" fill="#f8bbd0" />
+      <ellipse cx="162" cy="95" rx="11" ry="16" fill="#f8bbd0" />
+      <ellipse cx="120" cy="115" rx="52" ry="46" fill="#fff8e1" />
+      <circle cx="82" cy="130" r="11" fill="#f8bbd0" opacity="0.6" />
+      <circle cx="158" cy="130" r="11" fill="#f8bbd0" opacity="0.6" />
+      <ellipse cx="98" cy="118" rx="5" ry="6.5" fill="#3e2723" />
+      <ellipse cx="142" cy="118" rx="5" ry="6.5" fill="#3e2723" />
+      <ellipse cx="120" cy="133" rx="4.5" ry="3.3" fill="#ec407a" />
+      <path d="M 113 138 Q 120 144 127 138" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round" />
+    </svg>
+    <div>
+      <h1>🎂 你的生日路線</h1>
+      <p>跟著小倉鼠走完今天的 7 個地點</p>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="container">
+  <div class="gps-status" id="gpsStatus">📍 正在取得你的位置...</div>
+  <div class="timeline" id="timeline"></div>
+
+  <button class="reset-btn" id="resetBtn">重置進度</button>
+</div>
+
+<div class="final-overlay" id="finalOverlay">
+  <div style="font-size: 4rem;">🎉</div>
+  <h2>所有地點都走完了!</h2>
+  <p>準備好了嗎?<br>進入今天的回憶時光</p>
+  <a href="memory.html" style="
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #f48fb1, #c2185b);
+    color: white;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(194, 24, 91, 0.3);
+  ">看回憶錄 →</a>
+</div>
+
+<div class="debug-panel" id="debugPanel">
+  <h4>🛠 預覽模式</h4>
+  <button onclick="debugUnlockAll()">全部解鎖</button>
+  <button onclick="debugCompleteAll()">全部完成</button>
+  <button onclick="debugClose()">隱藏</button>
+</div>
+
+<script>
+  // ============ 路線資料 ============
+  const stops = [
+    { lat: 24.902182390736083, lng: 121.55748171659158, name: '早安鬆餅屋', label: '早餐', icon: '🥞', time: '09:00 AM' },
+    { lat: 24.839045458771803, lng: 121.53883429022792, name: '小人國主題樂園', label: '遊樂區', icon: '🎢', time: '11:00 AM' },
+    { lat: 24.84770021032341, lng: 121.55109658488745, name: '森林系下午茶', label: '下午茶', icon: '🍰', time: '15:00 PM' },
+    { lat: 25.02177944316595, lng: 121.52801916965753, name: '夯鐵板燒 信義店', label: '鐵板燒', icon: '🍳', time: '18:30 PM' },
+    { lat: 25.020251349727786, lng: 121.5252972644445, name: '大安森林公園', label: '散步', icon: '🌳', time: '20:00 PM' },
+    { lat: 25.021601708288475, lng: 121.52810737420293, name: 'Brown Sugar Live Music', label: '藍調', icon: '🎷', time: '21:30 PM' },
+    { lat: 25.05158547850565, lng: 121.38793060612048, name: '溫暖的家', label: '回家', icon: '🏠', time: '23:30 PM' }
+  ];
+
+  const STORAGE_KEY = 'birthday2026_journey';
+  const PROXIMITY_M = 100; // 100m 內顯示名稱與允許上傳
+
+  // ============ 狀態 ============
+  let state = loadState();
+  let currentPos = null;
+  let isDebug = new URLSearchParams(location.search).has('debug');
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      activated: stops.map(() => false),  // 是否已點擊 (開過 GMaps)
+      photos: stops.map(() => []),        // 每站的照片 (base64)
+      done: stops.map(() => false),       // 是否完成
+      navOpened: false                    // 是否已自動開過第一站導航
+    };
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      alert('照片太多了!儲存空間滿了,請先刪除一些再上傳。');
+    }
+  }
+
+  // ============ Haversine 距離 (m) ============
+  function distM(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = x => x * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2) ** 2 +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon/2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  // ============ 計算每站狀態 ============
+  function getStopState(i) {
+    if (state.done[i]) return 'done';
+    // 第 i 站可以開始: i=0 或前一站已完成
+    const unlocked = i === 0 || state.done[i-1];
+    if (!unlocked) return 'locked';
+    if (!state.activated[i]) return 'active'; // 已解鎖但還沒點擊
+    // 已啟動 - 看是否在範圍內
+    const inRange = isInRange(i);
+    return inRange ? 'in-range' : 'navigating';
+  }
+
+  function isInRange(i) {
+    if (isDebug) return true;
+    if (!currentPos) return false;
+    const d = distM(currentPos.lat, currentPos.lng, stops[i].lat, stops[i].lng);
+    return d <= PROXIMITY_M;
+  }
+
+  function getDistance(i) {
+    if (!currentPos) return null;
+    return distM(currentPos.lat, currentPos.lng, stops[i].lat, stops[i].lng);
+  }
+
+  // ============ 渲染 ============
+  function render() {
+    const tl = document.getElementById('timeline');
+    tl.innerHTML = '';
+
+    let doneCount = state.done.filter(Boolean).length;
+    document.getElementById('progressFill').style.width = (doneCount / stops.length * 100) + '%';
+
+    stops.forEach((s, i) => {
+      const status = getStopState(i);
+      const inRange = status === 'in-range' || status === 'done';
+      const showName = inRange || isDebug;
+      const dist = getDistance(i);
+      const photoCount = state.photos[i].length;
+
+      const card = document.createElement('div');
+      card.className = `stop ${status}`;
+      card.innerHTML = `
+        <div class="stop-card">
+          <div class="stop-num">${status === 'done' ? '✓' : (i + 1)}</div>
+          <div class="stop-icon">${s.icon}</div>
+          <div class="stop-title">${showName ? s.name : '???'}</div>
+          <div class="stop-time">${s.label} · ${s.time}</div>
+
+          ${status === 'locked' ? `
+            <div class="lock-msg">🔒 完成上一站才能解鎖</div>
+          ` : status === 'active' ? `
+            <button class="nav-btn" data-action="start" data-i="${i}">
+              📍 開始導航
+            </button>
+          ` : status === 'navigating' ? `
+            <div class="distance-box">
+              <span class="distance-label">距離目的地</span>
+              <span class="distance-val">${dist ? formatDist(dist) : '取得位置中...'}</span>
+            </div>
+            <button class="nav-btn secondary" data-action="reopen" data-i="${i}">
+              🗺 重新開啟導航
+            </button>
+            <div class="photo-area disabled">
+              <div class="photo-area-title">
+                <span>到達後才能上傳照片</span>
+                <span class="photo-count">0 / 2</span>
+              </div>
+              <div style="text-align:center; color:#aaa; font-size:0.8rem;">
+                走到 100 公尺內就會解鎖喔
+              </div>
+            </div>
+          ` : status === 'in-range' || status === 'done' ? `
+            ${status === 'in-range' ? `
+            <div class="distance-box in-range">
+              <span class="distance-label">✅ 已抵達</span>
+              <span class="distance-val">${dist ? formatDist(dist) : '已抵達'}</span>
+            </div>` : ''}
+            <div class="photo-area enabled">
+              <div class="photo-area-title">
+                <span>📷 留下兩張回憶</span>
+                <span class="photo-count">${photoCount} / 2+</span>
+              </div>
+              <div class="photo-grid">
+                ${state.photos[i].map((p, pi) => `
+                  <div class="photo-thumb" style="background-image:url(${p})">
+                    ${status !== 'done' ? `<button class="remove" data-action="rm" data-i="${i}" data-pi="${pi}">×</button>` : ''}
+                  </div>
+                `).join('')}
+                ${status !== 'done' ? `
+                  <label class="photo-add">
+                    <span>+</span>
+                    <input type="file" accept="image/*" capture="environment" multiple data-action="add" data-i="${i}">
+                  </label>
+                ` : ''}
+              </div>
+              ${status === 'in-range' ? `
+                <button class="unlock-next" data-action="finish" data-i="${i}" ${photoCount < 2 ? 'disabled' : ''}>
+                  ${photoCount < 2 ? `還需要 ${2 - photoCount} 張照片` : (i === stops.length - 1 ? '完成全部行程 ✨' : '完成此站,前往下一站 →')}
+                </button>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+      tl.appendChild(card);
+    });
+
+    // 綁定事件 (event delegation)
+    tl.querySelectorAll('[data-action]').forEach(el => {
+      const action = el.dataset.action;
+      if (action === 'add') {
+        el.addEventListener('change', onPhotoAdd);
+      } else {
+        el.addEventListener('click', onAction);
+      }
+    });
+
+    // 全部完成?
+    if (state.done.every(Boolean)) {
+      document.getElementById('finalOverlay').classList.add('show');
+    }
+  }
+
+  function formatDist(m) {
+    if (m < 1000) return Math.round(m) + ' m';
+    return (m / 1000).toFixed(1) + ' km';
+  }
+
+  // ============ 動作處理 ============
+  function onAction(e) {
+    const action = e.currentTarget.dataset.action;
+    const i = parseInt(e.currentTarget.dataset.i);
+
+    if (action === 'start' || action === 'reopen') {
+      const s = stops[i];
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`;
+      window.open(url, '_blank');
+      state.activated[i] = true;
+      saveState();
+      render();
+    } else if (action === 'rm') {
+      const pi = parseInt(e.currentTarget.dataset.pi);
+      state.photos[i].splice(pi, 1);
+      saveState();
+      render();
+    } else if (action === 'finish') {
+      if (state.photos[i].length < 2) return;
+      state.done[i] = true;
+      saveState();
+      render();
+      // 滾到下一站
+      setTimeout(() => {
+        const cards = document.querySelectorAll('.stop');
+        if (cards[i + 1]) cards[i + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  }
+
+  // ============ 照片上傳 + 壓縮 ============
+  async function onPhotoAdd(e) {
+    const i = parseInt(e.currentTarget.dataset.i);
+    const files = Array.from(e.currentTarget.files);
+    e.currentTarget.value = '';
+
+    for (const file of files) {
+      try {
+        const dataUrl = await compressImage(file);
+        state.photos[i].push(dataUrl);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    saveState();
+    render();
+  }
+
+  function compressImage(file, maxDim = 720, quality = 0.7) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > h && w > maxDim) { h = h * maxDim / w; w = maxDim; }
+        else if (h > maxDim) { w = w * maxDim / h; h = maxDim; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  // ============ 地理定位 ============
+  function startGeolocation() {
+    const status = document.getElementById('gpsStatus');
+    if (!navigator.geolocation) {
+      status.className = 'gps-status error';
+      status.textContent = '⚠️ 瀏覽器不支援定位';
+      return;
+    }
+
+    navigator.geolocation.watchPosition(
+      pos => {
+        currentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        status.className = 'gps-status ok';
+        status.innerHTML = `📍 已定位 · 精準度 ${Math.round(pos.coords.accuracy)} m`;
+        render();
+      },
+      err => {
+        status.className = 'gps-status error';
+        const map = {
+          1: '⚠️ 位置權限被拒絕,請在瀏覽器設定中開啟',
+          2: '⚠️ 無法取得位置',
+          3: '⚠️ 定位逾時'
+        };
+        status.textContent = map[err.code] || '⚠️ 定位失敗';
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+  }
+
+  // ============ 自動開啟第一站導航 ============
+  function autoOpenFirstNav() {
+    if (!state.navOpened && !state.activated[0] && !state.done[0]) {
+      // 第一次進入頁面,自動開第一站導航 (但要使用者先互動才能 window.open)
+      // 改為:在使用者第一次互動時觸發
+      const trigger = () => {
+        if (!state.navOpened) {
+          const s = stops[0];
+          const url = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`;
+          window.open(url, '_blank');
+          state.activated[0] = true;
+          state.navOpened = true;
+          saveState();
+          render();
+        }
+        document.removeEventListener('click', trigger);
+        document.removeEventListener('touchstart', trigger);
+      };
+      document.addEventListener('click', trigger, { once: true });
+      document.addEventListener('touchstart', trigger, { once: true });
+    }
+  }
+
+  // ============ Debug ============
+  function debugUnlockAll() {
+    state.activated = stops.map(() => true);
+    saveState();
+    render();
+  }
+  function debugCompleteAll() {
+    if (!confirm('要把所有站標為完成嗎?(會跳到回憶錄)')) return;
+    state.done = stops.map(() => true);
+    state.activated = stops.map(() => true);
+    // 補上假照片以免後面回憶錄空白
+    for (let i = 0; i < stops.length; i++) {
+      while (state.photos[i].length < 2) {
+        state.photos[i].push(makePlaceholder(stops[i]));
+      }
+    }
+    saveState();
+    render();
+  }
+  function debugClose() {
+    document.getElementById('debugPanel').classList.remove('show');
+  }
+  function makePlaceholder(s) {
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 400;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 400, 400);
+    grad.addColorStop(0, '#fce4ec');
+    grad.addColorStop(1, '#f8bbd0');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 400, 400);
+    ctx.font = '120px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.icon, 200, 220);
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillStyle = '#c2185b';
+    ctx.fillText(s.label, 200, 290);
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+
+  // ============ 重置 ============
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('確定要清除所有進度與照片嗎?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+
+  // ============ 初始化 ============
+  if (isDebug) {
+    document.getElementById('debugPanel').classList.add('show');
+  }
+  render();
+  startGeolocation();
+  autoOpenFirstNav();
+
+  // 每 10 秒重新渲染一次以更新距離 (即使 watchPosition 沒觸發也會更新顯示)
+  setInterval(render, 10000);
+</script>
+</body>
+</html>

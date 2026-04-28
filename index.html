@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倒數中 · 5月3日</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 10%, #ffe4ec 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, #fff4d6 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, #e8f5d8 0%, transparent 50%),
+      linear-gradient(180deg, #fff8f0 0%, #fef0f5 100%);
+    min-height: 100vh;
+    color: #5d4037;
+    position: relative;
+  }
+
+  /* Floating petals */
+  .petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .petal {
+    position: absolute;
+    font-size: 1.4rem;
+    animation: fall linear infinite;
+    opacity: 0.7;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .header-tag {
+    display: inline-block;
+    padding: 6px 18px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1.5px dashed #f8bbd0;
+    border-radius: 20px;
+    color: #ad1457;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .title {
+    font-size: 2rem;
+    color: #ad1457;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .subtitle {
+    color: #8d6e63;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  /* Hamster scene */
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto 20px;
+    aspect-ratio: 1 / 1;
+  }
+  .hamster-svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 20px rgba(173, 20, 87, 0.15)); }
+  .hamster-svg .body { animation: breathe 3s ease-in-out infinite; transform-origin: center; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  /* Countdown */
+  .countdown {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border-radius: 28px;
+    padding: 26px 20px 22px;
+    margin: 10px 0 24px;
+    box-shadow: 0 10px 30px rgba(173, 20, 87, 0.1);
+    border: 1px solid rgba(248, 187, 208, 0.4);
+  }
+  .countdown-label {
+    color: #ad1457;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+  }
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .num-cell {
+    background: linear-gradient(135deg, #fff5f8, #fff);
+    border-radius: 14px;
+    padding: 14px 4px;
+    border: 1px solid #fce4ec;
+  }
+  .num-cell .num {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #c2185b;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .num-cell .label {
+    display: block;
+    font-size: 0.7rem;
+    color: #8d6e63;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  .info-card {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 20px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    color: #6d4c41;
+    line-height: 1.8;
+    font-size: 0.92rem;
+    border: 1px dashed #f8bbd0;
+  }
+  .info-card strong { color: #ad1457; }
+
+  .day-of-banner {
+    display: none;
+    background: linear-gradient(135deg, #f8bbd0, #ec407a);
+    color: white;
+    padding: 22px;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(236, 64, 122, 0.3);
+    margin-bottom: 16px;
+    animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .day-of-banner.show { display: block; }
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .day-of-banner h2 { font-size: 1.6rem; margin-bottom: 8px; }
+  .day-of-banner p { font-size: 0.92rem; opacity: 0.95; margin-bottom: 14px; }
+  .enter-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: white;
+    color: #c2185b;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s;
+  }
+  .enter-btn:active { transform: scale(0.96); }
+
+  .footer-note {
+    color: #a1887f;
+    font-size: 0.78rem;
+    margin-top: 30px;
+    line-height: 1.7;
+  }
+  .debug-link {
+    color: #c2185b;
+    text-decoration: underline dotted;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<div class="container">
+  <span class="header-tag">LIFE OF HAMSTER · 助六の日常</span>
+
+  <h1 class="title">距離你的生日還有...</h1>
+  <p class="subtitle">5 月 3 日 · 一份只屬於你的小小驚喜正在準備中</p>
+
+  <div class="scene">
+    <svg class="hamster-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bodyGrad" cx="50%" cy="40%">
+          <stop offset="0%" stop-color="#fff8e1" />
+          <stop offset="100%" stop-color="#f3e5ab" />
+        </radialGradient>
+        <radialGradient id="cheekGrad" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#f8bbd0" stop-opacity="0.8" />
+          <stop offset="100%" stop-color="#f8bbd0" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Soft background circle -->
+      <circle cx="120" cy="120" r="105" fill="#fff5f8" opacity="0.6" />
+
+      <!-- Tiny flowers around -->
+      <g opacity="0.85">
+        <circle cx="35" cy="60" r="4" fill="#f48fb1" />
+        <circle cx="32" cy="63" r="3" fill="#fce4ec" />
+        <circle cx="38" cy="63" r="3" fill="#fce4ec" />
+        <circle cx="35" cy="66" r="3" fill="#fce4ec" />
+        <circle cx="35" cy="60" r="1.5" fill="#fff59d" />
+
+        <circle cx="200" cy="50" r="4" fill="#ce93d8" />
+        <circle cx="197" cy="53" r="3" fill="#f3e5f5" />
+        <circle cx="203" cy="53" r="3" fill="#f3e5f5" />
+        <circle cx="200" cy="56" r="3" fill="#f3e5f5" />
+
+        <circle cx="210" cy="180" r="4" fill="#fff59d" />
+        <circle cx="207" cy="183" r="3" fill="#fff9c4" />
+        <circle cx="213" cy="183" r="3" fill="#fff9c4" />
+
+        <ellipse cx="22" cy="170" rx="3" ry="6" fill="#a5d6a7" transform="rotate(-30 22 170)" />
+        <ellipse cx="218" cy="100" rx="3" ry="6" fill="#a5d6a7" transform="rotate(40 218 100)" />
+      </g>
+
+      <g class="body">
+        <!-- Body -->
+        <ellipse cx="120" cy="155" rx="78" ry="62" fill="url(#bodyGrad)" />
+        <ellipse cx="120" cy="155" rx="78" ry="62" fill="none" stroke="#d4a574" stroke-width="1.2" opacity="0.4" />
+
+        <!-- Belly highlight -->
+        <ellipse cx="120" cy="175" rx="56" ry="42" fill="#fffde7" opacity="0.7" />
+
+        <!-- Ears (back) -->
+        <ellipse cx="78" cy="92" rx="19" ry="24" fill="#8d6e63" />
+        <ellipse cx="162" cy="92" rx="19" ry="24" fill="#8d6e63" />
+        <ellipse cx="78" cy="95" rx="11" ry="16" fill="#f8bbd0" />
+        <ellipse cx="162" cy="95" rx="11" ry="16" fill="#f8bbd0" />
+
+        <!-- Head -->
+        <ellipse cx="120" cy="115" rx="52" ry="46" fill="url(#bodyGrad)" />
+
+        <!-- Cheeks -->
+        <circle cx="82" cy="130" r="13" fill="url(#cheekGrad)" />
+        <circle cx="158" cy="130" r="13" fill="url(#cheekGrad)" />
+
+        <!-- Eyes -->
+        <ellipse cx="98" cy="118" rx="5" ry="6.5" fill="#3e2723" />
+        <ellipse cx="142" cy="118" rx="5" ry="6.5" fill="#3e2723" />
+        <circle cx="100" cy="116" r="1.8" fill="white" />
+        <circle cx="144" cy="116" r="1.8" fill="white" />
+
+        <!-- Nose -->
+        <ellipse cx="120" cy="133" rx="4.5" ry="3.3" fill="#ec407a" />
+
+        <!-- Mouth -->
+        <path d="M 113 138 Q 120 144 127 138" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round" />
+
+        <!-- Paws -->
+        <ellipse cx="92" cy="205" rx="13" ry="9" fill="#f8bbd0" />
+        <ellipse cx="148" cy="205" rx="13" ry="9" fill="#f8bbd0" />
+
+        <!-- Birthday hat -->
+        <polygon points="120,30 105,75 135,75" fill="#f48fb1" />
+        <polygon points="120,30 105,75 135,75" fill="none" stroke="#ad1457" stroke-width="1" opacity="0.4" />
+        <circle cx="120" cy="28" r="5" fill="#fff59d" />
+        <circle cx="113" cy="60" r="3" fill="#fff" opacity="0.7" />
+        <circle cx="125" cy="55" r="2.5" fill="#fff" opacity="0.7" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="counterArea">
+    <div class="countdown" id="countdown">
+      <div class="countdown-label">COUNTING DOWN</div>
+      <div class="countdown-grid">
+        <div class="num-cell"><span class="num" id="d">--</span><span class="label">DAYS</span></div>
+        <div class="num-cell"><span class="num" id="h">--</span><span class="label">HOURS</span></div>
+        <div class="num-cell"><span class="num" id="m">--</span><span class="label">MINS</span></div>
+        <div class="num-cell"><span class="num" id="s">--</span><span class="label">SECS</span></div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      到 5 月 3 日 <strong>00:00</strong>，這個小頁面就會解鎖<br>
+      帶你走完今天為你準備的 <strong>7 個地點</strong> 🐹
+    </div>
+  </div>
+
+  <div class="day-of-banner" id="dayOf">
+    <h2>🎂 今天是你的生日</h2>
+    <p>準備好了嗎?點下面的按鈕,開始今天的旅程</p>
+    <a href="journey.html" class="enter-btn">出發 →</a>
+  </div>
+
+  <p class="footer-note">
+    這是一份只給你的小驚喜 · <span class="debug-link" id="debugLink">預覽行程</span>
+  </p>
+</div>
+
+<script>
+  // 生日目標時間
+  const target = new Date('2026-05-03T00:00:00').getTime();
+
+  function update() {
+    const now = Date.now();
+    const diff = target - now;
+
+    if (diff <= 0) {
+      document.getElementById('counterArea').style.display = 'none';
+      document.getElementById('dayOf').classList.add('show');
+      return;
+    }
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    document.getElementById('d').textContent = String(d).padStart(2, '0');
+    document.getElementById('h').textContent = String(h).padStart(2, '0');
+    document.getElementById('m').textContent = String(m).padStart(2, '0');
+    document.getElementById('s').textContent = String(s).padStart(2, '0');
+  }
+  update();
+  setInterval(update, 1000);
+
+  // 漂落的花瓣
+  const petalChars = ['🌸', '🌼', '🌺', '🍃', '🌷'];
+  const petalsBox = document.getElementById('petals');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalChars[Math.floor(Math.random() * petalChars.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (10 + Math.random() * 10) + 's';
+    p.style.animationDelay = -Math.random() * 15 + 's';
+    p.style.fontSize = (0.9 + Math.random() * 0.8) + 'rem';
+    petalsBox.appendChild(p);
+  }
+
+  // 預覽用 - 直接到 journey
+  document.getElementById('debugLink').addEventListener('click', () => {
+    if (confirm('這是預覽模式,要直接進入行程頁嗎?')) {
+      location.href = 'journey.html';
+    }
+  });
+</script>
+</body>
+</html>

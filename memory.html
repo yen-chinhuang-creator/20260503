@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今天的回憶 · 5月3日</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; height: 100%; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    background: #1a1424;
+    color: white;
+    min-height: 100vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  /* Hero / 開場 */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 30px;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 30% 30%, rgba(248, 187, 208, 0.3), transparent 60%),
+      radial-gradient(ellipse at 70% 70%, rgba(186, 104, 200, 0.3), transparent 60%),
+      linear-gradient(180deg, #2d1b3d 0%, #1a1424 100%);
+  }
+  .hero h1 {
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, #ffd700, #f48fb1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .hero p { color: #ddd; font-size: 1rem; margin-bottom: 30px; text-align: center; }
+  .play-btn {
+    padding: 16px 40px;
+    background: linear-gradient(135deg, #f48fb1, #c2185b);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(194, 24, 91, 0.4);
+    transition: transform 0.2s;
+  }
+  .play-btn:active { transform: scale(0.96); }
+
+  /* 星空 */
+  .stars { position: fixed; inset: 0; pointer-events: none; }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  /* 影片區 */
+  .player {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 50;
+  }
+  .player.show { display: flex; }
+  .frame {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 0;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1s;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    padding: 30px;
+  }
+  .slide.active {
+    opacity: 1;
+    animation: kenburns 5s ease-out forwards;
+  }
+  @keyframes kenburns {
+    0% { transform: scale(1.0); }
+    100% { transform: scale(1.15); }
+  }
+  .slide-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.8));
+    z-index: 1;
+  }
+  .slide-caption {
+    position: relative;
+    z-index: 2;
+    color: white;
+  }
+  .slide-caption .label {
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    color: #f48fb1;
+    margin-bottom: 6px;
+  }
+  .slide-caption .title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .slide-caption .time {
+    font-size: 0.85rem;
+    color: #ddd;
+  }
+
+  .progress-line {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.2);
+    z-index: 5;
+  }
+  .progress-line-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f48fb1, #ffd700);
+    width: 0%;
+    transition: width 0.3s linear;
+  }
+
+  .player-controls {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+  }
+  .ctrl-btn {
+    padding: 10px 18px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  /* 結尾 */
+  .ending {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+  }
+  .ending.show { display: flex; }
+  .ending h2 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #ffd700, #f48fb1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .ending p { color: #eee; line-height: 1.9; margin-bottom: 24px; max-width: 400px; }
+  .next-btn {
+    padding: 16px 40px;
+    background: linear-gradient(135deg, #ffd700, #ff8a65);
+    color: #2d1b3d;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(255, 215, 0, 0.3);
+    animation: glow 2s infinite alternate;
+  }
+  @keyframes glow {
+    from { box-shadow: 0 8px 24px rgba(255, 215, 0, 0.3); }
+    to { box-shadow: 0 8px 32px rgba(255, 215, 0, 0.7); }
+  }
+
+  .empty-msg {
+    color: #aaa;
+    background: rgba(255,255,255,0.05);
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    max-width: 320px;
+    margin: 20px;
+  }
+  .empty-msg a { color: #f48fb1; }
+
+  .hero-hamster {
+    width: 140px; height: 140px;
+    margin-bottom: 12px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="hero" id="hero">
+  <svg class="hero-hamster" viewBox="0 0 240 240">
+    <ellipse cx="120" cy="155" rx="78" ry="62" fill="#f3e5ab" />
+    <ellipse cx="120" cy="175" rx="56" ry="42" fill="#fffde7" opacity="0.8" />
+    <ellipse cx="78" cy="92" rx="19" ry="24" fill="#8d6e63" />
+    <ellipse cx="162" cy="92" rx="19" ry="24" fill="#8d6e63" />
+    <ellipse cx="78" cy="95" rx="11" ry="16" fill="#f8bbd0" />
+    <ellipse cx="162" cy="95" rx="11" ry="16" fill="#f8bbd0" />
+    <ellipse cx="120" cy="115" rx="52" ry="46" fill="#fff8e1" />
+    <circle cx="82" cy="130" r="13" fill="#f8bbd0" opacity="0.6" />
+    <circle cx="158" cy="130" r="13" fill="#f8bbd0" opacity="0.6" />
+    <ellipse cx="98" cy="118" rx="5" ry="6.5" fill="#3e2723" />
+    <ellipse cx="142" cy="118" rx="5" ry="6.5" fill="#3e2723" />
+    <ellipse cx="120" cy="133" rx="4.5" ry="3.3" fill="#ec407a" />
+    <path d="M 113 138 Q 120 144 127 138" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round" />
+    <!-- 蛋糕 -->
+    <rect x="100" y="65" width="40" height="22" rx="3" fill="#fff" />
+    <rect x="100" y="65" width="40" height="6" fill="#f48fb1" />
+    <line x1="120" y1="55" x2="120" y2="65" stroke="#ffb74d" stroke-width="2" />
+    <ellipse cx="120" cy="53" rx="2" ry="4" fill="#ffd700" />
+  </svg>
+  <h1>今天的回憶</h1>
+  <p>把今天走過的每個地方,串成一段小小的故事</p>
+  <button class="play-btn" id="playBtn">▶ 播放回憶錄</button>
+</div>
+
+<div class="player" id="player">
+  <div class="frame">
+    <div id="slides"></div>
+    <div class="slide-overlay"></div>
+    <div class="progress-line"><div class="progress-line-fill" id="progLine"></div></div>
+  </div>
+  <div class="player-controls">
+    <button class="ctrl-btn" id="restartBtn">↻ 重播</button>
+    <button class="ctrl-btn" id="skipBtn">下一張 →</button>
+  </div>
+</div>
+
+<div class="hero ending" id="ending">
+  <div style="font-size: 4rem; margin-bottom: 8px;">🎁</div>
+  <h2>還沒結束喔...</h2>
+  <p>
+    今天的最後一份驚喜<br>
+    在下一頁等你 💝
+  </p>
+  <a href="gift.html" class="next-btn">打開禮物 →</a>
+</div>
+
+<script>
+  // 星空
+  const starsBox = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    starsBox.appendChild(s);
+  }
+
+  // 讀取行程資料
+  const stops = [
+    { name: '早安鬆餅屋', label: '早餐', time: '09:00 AM' },
+    { name: '小人國主題樂園', label: '遊樂區', time: '11:00 AM' },
+    { name: '森林系下午茶', label: '下午茶', time: '15:00 PM' },
+    { name: '夯鐵板燒 信義店', label: '鐵板燒', time: '18:30 PM' },
+    { name: '大安森林公園', label: '散步', time: '20:00 PM' },
+    { name: 'Brown Sugar Live Music', label: '藍調', time: '21:30 PM' },
+    { name: '溫暖的家', label: '回家', time: '23:30 PM' }
+  ];
+
+  let allSlides = [];
+  try {
+    const raw = localStorage.getItem('birthday2026_journey');
+    if (raw) {
+      const state = JSON.parse(raw);
+      stops.forEach((s, i) => {
+        (state.photos[i] || []).forEach((p, pi) => {
+          allSlides.push({ photo: p, ...s, photoIndex: pi + 1, totalPhotos: state.photos[i].length });
+        });
+      });
+    }
+  } catch (e) {}
+
+  // 沒有照片就顯示空狀態
+  if (allSlides.length === 0) {
+    document.getElementById('hero').innerHTML = `
+      <div class="empty-msg">
+        <div style="font-size: 3rem; margin-bottom: 16px;">📷</div>
+        <h2 style="color: white; margin-bottom: 12px;">還沒有照片</h2>
+        <p>請先到 <a href="journey.html">行程頁</a> 上傳今天每一站的照片<br><br>
+        如果只是想預覽,可以開 <a href="journey.html?debug=1">預覽模式</a> 自動填入測試圖片</p>
+      </div>
+    `;
+  }
+
+  // 渲染所有 slide
+  const slidesBox = document.getElementById('slides');
+  allSlides.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide';
+    div.style.backgroundImage = `url(${s.photo})`;
+    div.innerHTML = `
+      <div class="slide-caption">
+        <div class="label">${s.label.toUpperCase()} · ${s.time}</div>
+        <div class="title">${s.name}</div>
+        <div class="time">第 ${i + 1} / ${allSlides.length} 個回憶</div>
+      </div>
+    `;
+    slidesBox.appendChild(div);
+  });
+
+  // 播放控制
+  let current = 0;
+  let timer = null;
+  const slideEls = () => slidesBox.querySelectorAll('.slide');
+  const SLIDE_MS = 4000;
+
+  function playFrom(i) {
+    clearTimeout(timer);
+    if (i >= allSlides.length) {
+      endShow();
+      return;
+    }
+    current = i;
+    slideEls().forEach(el => el.classList.remove('active'));
+    slideEls()[i].classList.add('active');
+
+    // progress
+    const fill = document.getElementById('progLine');
+    fill.style.transition = 'none';
+    fill.style.width = (i / allSlides.length * 100) + '%';
+    requestAnimationFrame(() => {
+      fill.style.transition = `width ${SLIDE_MS}ms linear`;
+      fill.style.width = ((i + 1) / allSlides.length * 100) + '%';
+    });
+
+    timer = setTimeout(() => playFrom(i + 1), SLIDE_MS);
+  }
+
+  function endShow() {
+    document.getElementById('player').classList.remove('show');
+    document.getElementById('hero').style.display = 'none';
+    const ending = document.getElementById('ending');
+    ending.style.display = 'flex';
+    ending.classList.add('show');
+  }
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (allSlides.length === 0) return;
+    document.getElementById('hero').style.display = 'none';
+    document.getElementById('player').classList.add('show');
+    playFrom(0);
+  });
+
+  document.getElementById('skipBtn').addEventListener('click', () => {
+    playFrom(current + 1);
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    playFrom(0);
+  });
+</script>
+</body>
+</html>

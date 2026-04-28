@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日禮物 · 刮刮樂</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    background:
+      radial-gradient(ellipse at 30% 20%, #ffe4ec 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, #fff4d6 0%, transparent 50%),
+      linear-gradient(180deg, #fff8f0 0%, #fef0f5 100%);
+    min-height: 100vh;
+    color: #5d4037;
+    padding: 30px 20px;
+  }
+  .container { max-width: 480px; margin: 0 auto; text-align: center; }
+
+  .header-tag {
+    display: inline-block;
+    padding: 6px 18px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1.5px dashed #f8bbd0;
+    border-radius: 20px;
+    color: #ad1457;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    color: #ad1457;
+    font-size: 1.7rem;
+    margin-bottom: 6px;
+  }
+  .subtitle { color: #8d6e63; font-size: 0.92rem; margin-bottom: 6px; }
+  .hint {
+    color: #c2185b;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    animation: bob 1.5s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .scratch-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(173, 20, 87, 0.25);
+    background: white;
+  }
+  .reveal-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #fff8f0 0%, #fce4ec 50%, #f8bbd0 100%);
+    text-align: center;
+  }
+  .gift-label {
+    color: #ad1457;
+    letter-spacing: 4px;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .gift-title {
+    color: #4a148c;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .gift-sub {
+    color: #6d4c41;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  .wallet-svg {
+    width: 65%;
+    max-width: 220px;
+    height: auto;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.2));
+    margin-bottom: 14px;
+  }
+  .gift-msg {
+    color: #4a148c;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    background: rgba(255,255,255,0.6);
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px dashed #f48fb1;
+  }
+
+  #scratchCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  #scratchCanvas:active { cursor: grabbing; }
+
+  .progress-info {
+    margin-top: 14px;
+    color: #8d6e63;
+    font-size: 0.82rem;
+  }
+  .progress-info strong { color: #c2185b; }
+
+  .actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    padding: 10px 22px;
+    background: white;
+    color: #c2185b;
+    border: 2px solid #f8bbd0;
+    border-radius: 22px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .action-btn.primary {
+    background: linear-gradient(135deg, #f48fb1, #c2185b);
+    color: white;
+    border-color: transparent;
+  }
+
+  /* 撒花 */
+  .confetti {
+    position: fixed;
+    pointer-events: none;
+    width: 8px;
+    height: 8px;
+    z-index: 100;
+  }
+
+  /* 完成提示 */
+  .all-done {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    background: linear-gradient(135deg, #fff, #fce4ec);
+    border-radius: 18px;
+    border: 1px dashed #f48fb1;
+  }
+  .all-done.show { display: block; animation: fadeIn 0.6s; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .all-done h3 {
+    color: #ad1457;
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+  }
+  .all-done p { color: #6d4c41; font-size: 0.9rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <span class="header-tag">SCRATCH TO REVEAL</span>
+  <h1>🎁 最後的驚喜</h1>
+  <p class="subtitle">用手指在卡片上刮一刮</p>
+  <p class="hint" id="hint">↓ 用手指或滑鼠刮開銀色塗層 ↓</p>
+
+  <div class="scratch-wrap">
+    <div class="reveal-layer">
+      <div class="gift-label">YOUR BIRTHDAY GIFT</div>
+      <div class="gift-title">MK 長夾</div>
+      <div class="gift-sub">Michael Kors · Long Wallet</div>
+
+      <svg class="wallet-svg" viewBox="0 0 240 160">
+        <defs>
+          <linearGradient id="leatherG" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#5d4037" />
+            <stop offset="50%" stop-color="#3e2723" />
+            <stop offset="100%" stop-color="#1b0000" />
+          </linearGradient>
+          <linearGradient id="goldG" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffd700" />
+            <stop offset="100%" stop-color="#b8860b" />
+          </linearGradient>
+        </defs>
+        <!-- 陰影 -->
+        <ellipse cx="120" cy="148" rx="100" ry="6" fill="rgba(0,0,0,0.2)" />
+
+        <!-- 錢包主體 -->
+        <rect x="20" y="30" width="200" height="110" rx="8" fill="url(#leatherG)" stroke="#1b0000" stroke-width="1" />
+        <!-- 折線 -->
+        <line x1="20" y1="85" x2="220" y2="85" stroke="#1b0000" stroke-width="1.5" opacity="0.6" />
+
+        <!-- 縫線裝飾 -->
+        <rect x="24" y="34" width="192" height="102" rx="6" fill="none" stroke="#8d6e63" stroke-width="0.6" stroke-dasharray="3,2" opacity="0.5" />
+
+        <!-- MK Logo 圓圈 -->
+        <circle cx="120" cy="85" r="20" fill="none" stroke="url(#goldG)" stroke-width="2" />
+        <text x="120" y="92" text-anchor="middle" fill="url(#goldG)" font-family="serif" font-size="18" font-weight="bold" letter-spacing="1">MK</text>
+
+        <!-- 金色裝飾線 -->
+        <line x1="35" y1="46" x2="80" y2="46" stroke="url(#goldG)" stroke-width="0.6" opacity="0.7" />
+        <line x1="160" y1="46" x2="205" y2="46" stroke="url(#goldG)" stroke-width="0.6" opacity="0.7" />
+        <line x1="35" y1="124" x2="80" y2="124" stroke="url(#goldG)" stroke-width="0.6" opacity="0.7" />
+        <line x1="160" y1="124" x2="205" y2="124" stroke="url(#goldG)" stroke-width="0.6" opacity="0.7" />
+
+        <!-- 高光 -->
+        <ellipse cx="80" cy="55" rx="40" ry="8" fill="white" opacity="0.08" />
+      </svg>
+
+      <div class="gift-msg">
+        辛苦你陪我這麼久 💕<br>
+        希望你今天玩得開心<br>
+        <strong>生日快樂</strong>
+      </div>
+    </div>
+    <canvas id="scratchCanvas"></canvas>
+  </div>
+
+  <div class="progress-info">已刮開 <strong id="pct">0</strong>%</div>
+
+  <div class="all-done" id="allDone">
+    <h3>🎉 揭曉完成</h3>
+    <p>禮物會在今天最後一站交給你 ❤️</p>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="reset()">↻ 重新覆蓋</button>
+    <button class="action-btn primary" onclick="reveal()">直接揭曉</button>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('scratchCanvas');
+  const ctx = canvas.getContext('2d');
+  let isDrawing = false;
+  let revealed = false;
+
+  function setupCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    drawCoating(rect.width, rect.height);
+  }
+
+  function drawCoating(w, h) {
+    // 漸層銀色塗層
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#cfd8dc');
+    grad.addColorStop(0.4, '#90a4ae');
+    grad.addColorStop(0.6, '#b0bec5');
+    grad.addColorStop(1, '#78909c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 裝飾圖案 - 小花與愛心
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.font = '24px serif';
+    ctx.textAlign = 'center';
+    const symbols = ['🌸', '💕', '🐹', '🌷', '✨'];
+    for (let y = 40; y < h; y += 50) {
+      for (let x = 30; x < w; x += 50) {
+        const s = symbols[(x * y) % symbols.length];
+        ctx.fillText(s, x, y);
+      }
+    }
+
+    // 標題文字
+    ctx.fillStyle = 'rgba(38, 50, 56, 0.9)';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎁 SCRATCH HERE 🎁', w / 2, h / 2 - 10);
+    ctx.font = '14px sans-serif';
+    ctx.fillStyle = 'rgba(38, 50, 56, 0.7)';
+    ctx.fillText('用手指刮開', w / 2, h / 2 + 16);
+
+    // 設成「擦除模式」
+    ctx.globalCompositeOperation = 'destination-out';
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+  }
+
+  function scratch(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function start(e) {
+    if (revealed) return;
+    isDrawing = true;
+    const p = getPos(e);
+    scratch(p.x, p.y);
+    e.preventDefault();
+  }
+  function move(e) {
+    if (!isDrawing || revealed) return;
+    const p = getPos(e);
+    scratch(p.x, p.y);
+    e.preventDefault();
+  }
+  function end() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    checkProgress();
+  }
+
+  function checkProgress() {
+    const w = canvas.width, h = canvas.height;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let cleared = 0;
+    const total = w * h;
+    for (let i = 3; i < data.length; i += 4 * 8) {
+      if (data[i] === 0) cleared++;
+    }
+    const pct = Math.round((cleared / (total / 8)) * 100);
+    document.getElementById('pct').textContent = Math.min(pct, 100);
+
+    if (pct > 45 && !revealed) {
+      reveal();
+    }
+  }
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    const rect = canvas.getBoundingClientRect();
+    // 漸出
+    canvas.style.transition = 'opacity 0.8s';
+    canvas.style.opacity = '0';
+    setTimeout(() => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.pointerEvents = 'none';
+    }, 800);
+    document.getElementById('hint').style.display = 'none';
+    document.getElementById('pct').textContent = '100';
+    document.getElementById('allDone').classList.add('show');
+    bigConfetti();
+  }
+
+  function reset() {
+    revealed = false;
+    canvas.style.opacity = '1';
+    canvas.style.pointerEvents = 'auto';
+    ctx.globalCompositeOperation = 'source-over';
+    setupCanvas();
+    document.getElementById('pct').textContent = '0';
+    document.getElementById('hint').style.display = 'block';
+    document.getElementById('allDone').classList.remove('show');
+  }
+
+  // 撒花
+  function bigConfetti() {
+    const colors = ['#f06292', '#ffd700', '#ba68c8', '#4fc3f7', '#81c784', '#ff8a65'];
+    const shapes = ['🎉', '💕', '🌸', '🎂', '🎁', '✨'];
+    for (let i = 0; i < 60; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'confetti';
+      if (Math.random() > 0.5) {
+        dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+        dot.style.width = (6 + Math.random() * 6) + 'px';
+        dot.style.height = dot.style.width;
+        dot.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      } else {
+        dot.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+        dot.style.fontSize = (1 + Math.random()) + 'rem';
+      }
+      dot.style.left = Math.random() * window.innerWidth + 'px';
+      dot.style.top = '-20px';
+      document.body.appendChild(dot);
+      dot.animate([
+        { transform: 'translateY(0) rotate(0)', opacity: 1 },
+        { transform: `translate(${(Math.random()-0.5)*200}px, ${window.innerHeight + 40}px) rotate(${Math.random() * 720}deg)`, opacity: 0.8 }
+      ], { duration: 2200 + Math.random() * 1500, easing: 'cubic-bezier(0.2, 0.4, 0.4, 1)' }).onfinish = () => dot.remove();
+    }
+  }
+
+  // 事件綁定
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', move, { passive: false });
+  canvas.addEventListener('touchend', end);
+
+  window.addEventListener('resize', () => {
+    if (!revealed) {
+      ctx.globalCompositeOperation = 'source-over';
+      setupCanvas();
+    }
+  });
+
+  setupCanvas();
+</script>
+</body>
+</html>
